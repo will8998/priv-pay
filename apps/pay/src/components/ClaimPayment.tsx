@@ -54,32 +54,32 @@ export function ClaimPayment({ escrowAddress, claimSecret }: ClaimPaymentProps) 
   return (
     <div className="max-w-lg mx-auto">
       {/* Escrow Details Card */}
-      <div className="bg-gradient-to-br from-gray-900 to-gray-800 border border-gray-700 rounded-2xl p-8 mb-6">
-        <h2 className="text-2xl font-bold text-white mb-6">Payment Details</h2>
+      <div className="border border-[#e5e5e5] bg-white p-8 mb-6">
+        <h2 className="text-2xl font-semibold text-[#0a0a0a] mb-6 tracking-tight">Payment Details</h2>
 
         <div className="space-y-4">
-          <div className="flex justify-between items-center py-3 border-b border-gray-700/50">
-            <span className="text-gray-400">Amount</span>
-            <span className="text-2xl font-bold text-white">
+          <div className="flex justify-between items-center py-3 border-b border-[#e5e5e5]">
+            <span className="text-[#525252]">Amount</span>
+            <span className="text-2xl font-semibold text-[#0a0a0a]">
               {escrowData.amount} {escrowData.tokenSymbol}
             </span>
           </div>
 
-          <div className="flex justify-between items-center py-3 border-b border-gray-700/50">
-            <span className="text-gray-400">Token</span>
-            <span className="text-white font-mono text-sm">
+          <div className="flex justify-between items-center py-3 border-b border-[#e5e5e5]">
+            <span className="text-[#525252]">Token</span>
+            <span className="text-[#0a0a0a] font-mono text-sm">
               {escrowData.tokenMint.slice(0, 8)}...{escrowData.tokenMint.slice(-4)}
             </span>
           </div>
 
-          <div className="flex justify-between items-center py-3 border-b border-gray-700/50">
-            <span className="text-gray-400">Sender</span>
-            <span className="text-white font-mono text-sm">{escrowData.creator}</span>
+          <div className="flex justify-between items-center py-3 border-b border-[#e5e5e5]">
+            <span className="text-[#525252]">Sender</span>
+            <span className="text-[#0a0a0a] font-mono text-sm">{escrowData.creator}</span>
           </div>
 
-          <div className="flex justify-between items-center py-3 border-b border-gray-700/50">
-            <span className="text-gray-400">Expires</span>
-            <span className="text-white">
+          <div className="flex justify-between items-center py-3 border-b border-[#e5e5e5]">
+            <span className="text-[#525252]">Expires</span>
+            <span className="text-[#0a0a0a]">
               {new Date(escrowData.expiry).toLocaleDateString('en-US', {
                 month: 'short',
                 day: 'numeric',
@@ -89,8 +89,8 @@ export function ClaimPayment({ escrowAddress, claimSecret }: ClaimPaymentProps) 
           </div>
 
           <div className="flex justify-between items-center py-3">
-            <span className="text-gray-400">Status</span>
-            <span className="px-3 py-1 bg-green-500/20 text-green-400 rounded-full text-sm font-medium">
+            <span className="text-[#525252]">Status</span>
+            <span className="px-3 py-1 bg-[#059669] bg-opacity-10 text-[#059669] text-sm font-medium">
               Active
             </span>
           </div>
@@ -99,12 +99,12 @@ export function ClaimPayment({ escrowAddress, claimSecret }: ClaimPaymentProps) 
 
       {/* Action Area */}
       {!connected ? (
-        <div className="bg-gray-800/50 border border-gray-700 rounded-2xl p-8 text-center">
-          <svg className="w-12 h-12 text-gray-500 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <div className="bg-[#fafafa] border border-[#e5e5e5] p-8 text-center">
+          <svg className="w-12 h-12 text-[#737373] mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
           </svg>
-          <h3 className="text-xl font-semibold text-white mb-2">Connect Your Wallet</h3>
-          <p className="text-gray-400 mb-6">
+          <h3 className="text-xl font-semibold text-[#0a0a0a] mb-2">Connect Your Wallet</h3>
+          <p className="text-[#525252] mb-6">
             Connect your Solana wallet to claim this payment.
           </p>
           <div className="flex justify-center">
@@ -113,9 +113,9 @@ export function ClaimPayment({ escrowAddress, claimSecret }: ClaimPaymentProps) 
         </div>
       ) : (
         <div className="space-y-4">
-          <div className="bg-gray-800/50 border border-gray-700 rounded-xl p-4">
-            <p className="text-gray-400 text-sm mb-1">Claiming to wallet</p>
-            <p className="text-white font-mono text-sm truncate">
+          <div className="bg-[#fafafa] border border-[#e5e5e5] p-4">
+            <p className="text-[#525252] text-sm mb-1">Claiming to wallet</p>
+            <p className="text-[#0a0a0a] font-mono text-sm truncate">
               {publicKey?.toBase58()}
             </p>
           </div>
@@ -123,7 +123,7 @@ export function ClaimPayment({ escrowAddress, claimSecret }: ClaimPaymentProps) 
           <button
             onClick={handleClaim}
             disabled={isLoading}
-            className="w-full px-6 py-4 bg-gradient-to-r from-green-500 to-emerald-500 hover:from-green-600 hover:to-emerald-600 text-white font-semibold rounded-xl transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+            className="w-full px-6 py-4 bg-[#059669] text-white border border-[#059669] hover:bg-[#047857] hover:border-[#047857] font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
           >
             {isLoading ? (
               <>
@@ -143,7 +143,7 @@ export function ClaimPayment({ escrowAddress, claimSecret }: ClaimPaymentProps) 
             )}
           </button>
 
-          <p className="text-gray-500 text-xs text-center">
+          <p className="text-[#737373] text-xs text-center">
             Gas fees are sponsored by the PRIV relayer. No SOL needed.
           </p>
         </div>

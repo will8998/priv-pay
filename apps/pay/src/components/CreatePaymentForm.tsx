@@ -75,10 +75,10 @@ export function CreatePaymentForm({ onSubmit, isLoading }: CreatePaymentFormProp
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6">
+    <form onSubmit={handleSubmit} className="space-y-8">
       {/* Recipient Meta-Address */}
       <div>
-        <label htmlFor="recipient" className="block text-sm font-semibold text-gray-200 mb-2">
+        <label htmlFor="recipient" className="text-[11px] uppercase tracking-[0.15em] text-[#737373] font-medium mb-2 block">
           Recipient Meta-Address
         </label>
         <input
@@ -87,17 +87,17 @@ export function CreatePaymentForm({ onSubmit, isLoading }: CreatePaymentFormProp
           placeholder="priv:ma:..."
           value={formData.recipientMetaAddress}
           onChange={(e) => handleInputChange('recipientMetaAddress', e.target.value)}
-          className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 transition-colors font-mono"
+          className="w-full bg-white border border-[#e5e5e5] text-[#0a0a0a] px-4 py-3 focus:border-[#0a0a0a] focus:ring-0 focus:outline-none transition-colors font-mono"
           disabled={isLoading}
         />
         {errors.recipientMetaAddress && (
-          <p className="text-red-400 text-sm mt-1">{errors.recipientMetaAddress}</p>
+          <p className="text-[#dc2626] text-sm mt-1">{errors.recipientMetaAddress}</p>
         )}
       </div>
 
       {/* Amount */}
       <div>
-        <label htmlFor="amount" className="block text-sm font-semibold text-gray-200 mb-2">
+        <label htmlFor="amount" className="text-[11px] uppercase tracking-[0.15em] text-[#737373] font-medium mb-2 block">
           Amount
         </label>
         <input
@@ -107,24 +107,24 @@ export function CreatePaymentForm({ onSubmit, isLoading }: CreatePaymentFormProp
           step="0.000001"
           value={formData.amount}
           onChange={(e) => handleInputChange('amount', e.target.value)}
-          className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 transition-colors"
+          className="w-full bg-white border border-[#e5e5e5] text-[#0a0a0a] px-4 py-3 focus:border-[#0a0a0a] focus:ring-0 focus:outline-none transition-colors"
           disabled={isLoading}
         />
         {errors.amount && (
-          <p className="text-red-400 text-sm mt-1">{errors.amount}</p>
+          <p className="text-[#dc2626] text-sm mt-1">{errors.amount}</p>
         )}
       </div>
 
       {/* Token Mint */}
       <div>
         <div className="flex items-center justify-between mb-2">
-          <label htmlFor="tokenMint" className="block text-sm font-semibold text-gray-200">
+          <label htmlFor="tokenMint" className="text-[11px] uppercase tracking-[0.15em] text-[#737373] font-medium">
             Token Mint
           </label>
           <button
             type="button"
             onClick={setUSDC}
-            className="text-xs px-3 py-1 bg-blue-600 hover:bg-blue-700 text-white rounded-full transition-colors"
+            className="text-xs px-3 py-1 bg-[#059669] hover:bg-[#047857] text-white border border-[#059669] transition-colors"
             disabled={isLoading}
           >
             Use USDC
@@ -136,24 +136,24 @@ export function CreatePaymentForm({ onSubmit, isLoading }: CreatePaymentFormProp
           placeholder="Base58 mint address"
           value={formData.tokenMint}
           onChange={(e) => handleInputChange('tokenMint', e.target.value)}
-          className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 transition-colors font-mono text-sm"
+          className="w-full bg-white border border-[#e5e5e5] text-[#0a0a0a] px-4 py-3 focus:border-[#0a0a0a] focus:ring-0 focus:outline-none transition-colors font-mono text-sm"
           disabled={isLoading}
         />
         {errors.tokenMint && (
-          <p className="text-red-400 text-sm mt-1">{errors.tokenMint}</p>
+          <p className="text-[#dc2626] text-sm mt-1">{errors.tokenMint}</p>
         )}
       </div>
 
       {/* Expiry */}
       <div>
-        <label htmlFor="expiry" className="block text-sm font-semibold text-gray-200 mb-2">
+        <label htmlFor="expiry" className="text-[11px] uppercase tracking-[0.15em] text-[#737373] font-medium mb-2 block">
           Expires In
         </label>
         <select
           id="expiry"
           value={formData.expiry}
           onChange={(e) => handleInputChange('expiry', e.target.value)}
-          className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-white focus:outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 transition-colors"
+          className="w-full bg-white border border-[#e5e5e5] text-[#0a0a0a] px-4 py-3 focus:border-[#0a0a0a] focus:ring-0 focus:outline-none transition-colors"
           disabled={isLoading}
         >
           {EXPIRY_OPTIONS.map(option => (
@@ -168,7 +168,7 @@ export function CreatePaymentForm({ onSubmit, isLoading }: CreatePaymentFormProp
       <button
         type="submit"
         disabled={isLoading}
-        className="w-full px-6 py-4 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white font-semibold rounded-lg transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center space-x-2"
+        className="w-full px-6 py-4 bg-[#059669] text-white border border-[#059669] hover:bg-[#047857] hover:border-[#047857] font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center space-x-2"
       >
         {isLoading ? (
           <>
@@ -189,4 +189,5 @@ export function CreatePaymentForm({ onSubmit, isLoading }: CreatePaymentFormProp
       </button>
     </form>
   );
+
 }

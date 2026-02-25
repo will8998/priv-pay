@@ -13,13 +13,13 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className="dark">
-      <body className="bg-gray-900 text-white min-h-screen font-mono">
+    <html lang="en">
+      <body className="bg-white text-[#0a0a0a] min-h-screen font-sans">
         <WalletContextProvider>
           <div className="flex flex-col min-h-screen">
-            <header className="border-b border-gray-800 bg-gray-900/50 backdrop-blur-sm sticky top-0 z-50">
+            <header className="border-b border-[#e5e5e5] bg-white sticky top-0 z-50">
               <div className="container mx-auto px-4 py-4 flex items-center justify-between">
-                <h1 className="text-2xl font-bold bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent">
+                <h1 className="text-[#0a0a0a] font-semibold text-xl tracking-tight">
                   PRIV
                 </h1>
               </div>
@@ -27,8 +27,8 @@ export default function RootLayout({
             <main className="flex-1">
               {children}
             </main>
-            <footer className="border-t border-gray-800 bg-gray-900/50 backdrop-blur-sm">
-              <div className="container mx-auto px-4 py-6 text-center text-gray-400 text-sm">
+            <footer className="border-t border-[#e5e5e5] bg-white">
+              <div className="container mx-auto px-4 py-6 text-center text-[#737373] text-sm">
                 <p>Private payments on Solana</p>
               </div>
             </footer>
