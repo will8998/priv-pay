@@ -11,4 +11,13 @@ health.get('/health', (c) => {
   });
 });
 
+health.get('/api/health', (c) => {
+  return c.json({
+    status: 'ok',
+    timestamp: new Date().toISOString(),
+    service: 'priv-api',
+    version: '0.1.0',
+  });
+});
+
 export default health;

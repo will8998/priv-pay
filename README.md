@@ -1,36 +1,44 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# PRIV Protocol
 
-## Getting Started
+Private payments on Solana. Stealth addresses, shielded transfers, zero-knowledge proofs.
 
-First, run the development server:
+## Structure
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+```
+apps/
+  pay/        — Payment app + admin dashboard (Next.js)
+  api/        — REST API server (Hono)
+  bot/        — Telegram bot
+packages/
+  common/     — Shared utilities
+  crypto/     — Stealth address cryptography
+  sdk/        — Solana SDK (instructions, PDAs, client)
+  widget/     — Embeddable payment widget
+services/
+  relayer/    — Transaction relayer
+programs/
+  ghost-registry/      — Solana program (stealth registry)
+  conditional-escrow/  — Solana program (escrow)
+  multisig-escrow/     — Solana program (multisig)
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Development
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+pnpm install
+pnpm dev        # Start all apps in dev mode
+pnpm build      # Build all packages
+pnpm lint       # Lint all packages
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Deployment
 
-## Learn More
+PM2 manages production services. See `ecosystem.config.js`.
 
-To learn more about Next.js, take a look at the following resources:
+| Service | Port |
+|---------|------|
+| priv-pay | 3011 |
+| priv-api | 3012 |
+| priv-relayer | 3013 |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Marketing website is in a [separate repository](https://github.com/priv-ing/priv-web).

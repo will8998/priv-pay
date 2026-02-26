@@ -129,3 +129,10 @@ export function base58ToBytes(base58: string): Uint8Array {
 
   return result;
 }
+
+
+/** Securely zero-fill a buffer to prevent key material from lingering in memory. */
+export function zeroize(buf: Uint8Array): void {
+  if (!(buf instanceof Uint8Array)) return;
+  buf.fill(0);
+}

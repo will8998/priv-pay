@@ -1,7 +1,7 @@
 import { ed25519, edwardsToMontgomeryPub, edwardsToMontgomeryPriv, x25519 } from '@noble/curves/ed25519';
 import { sha256 } from '@noble/hashes/sha256';
 import { sha512 } from '@noble/hashes/sha512';
-import { concatBytes } from './utils.js';
+import { concatBytes, zeroize } from './utils.js';
 import { isValidPublicKey } from './keys.js';
 
 const L = 2n ** 252n + 27742317777372353535851937790883648493n;
@@ -58,6 +58,8 @@ export function deriveStealthAddress(
   const ephPrivkey = ed25519.utils.randomPrivateKey();
   const ephPubkey = ed25519.getPublicKey(ephPrivkey);
   const sharedSecret = computeSharedSecret(ephPrivkey, recipientViewPubkey);
+  // Zeroize ephemeral private key — no longer needed after ECDH
+  zeroize(ephPrivkey);
   const stealthScalar = deriveStealthScalar(sharedSecret);
 
   const spendPoint = ed25519.ExtendedPoint.fromHex(recipientSpendPubkey);
@@ -109,6 +111,9 @@ export function scanAnnouncements(
 
       if (constantTimeEqual(expectedBytes, ann.stealthAddress)) {
         matches.push({ index: i, ephemeralPubkey: ann.ephemeralPubkey, stealthAddress: ann.stealthAddress, sharedSecret });
+      } else {
+        // Zeroize shared secret for non-matching announcements
+        zeroize(sharedSecret);
       }
     } catch {
       continue;
@@ -133,6 +138,8 @@ export function deriveStealthPrivateKey(
 
   const sharedSecret = computeSharedSecret(viewPrivkey, ephemeralPubkey);
   const stealthScalar = deriveStealthScalar(sharedSecret);
+  // Zeroize intermediate shared secret after scalar derivation
+  zeroize(sharedSecret);
   const spendScalar = expandPrivateKeyScalar(spendPrivkey);
   const stealthPrivScalar = (spendScalar + stealthScalar) % L;
 

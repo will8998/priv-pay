@@ -1,5 +1,6 @@
 import { Hono } from 'hono';
 import { cors } from 'hono/cors';
+import { bodyLimit } from 'hono/body-limit';
 import { logger } from 'hono/logger';
 import { serve } from '@hono/node-server';
 import { Connection } from '@solana/web3.js';
@@ -8,18 +9,47 @@ import { loadConfig } from './config.js';
 import { AccountIndexer } from './services/indexer.js';
 import healthRoutes from './routes/health.js';
 import announcementRoutes, { setIndexer as setAnnouncementIndexer } from './routes/announcements.js';
+import paymentRoutes, { setIndexer as setPaymentIndexer } from './routes/payments.js';
 import escrowRoutes, { setIndexer as setEscrowIndexer } from './routes/escrows.js';
 import metaRoutes, { setIndexer as setMetaIndexer } from './routes/meta.js';
+import userRoutes from './routes/users.js';
+import contactRoutes from './routes/contacts.js';
+import invoiceRoutes from './routes/invoices.js';
+import transactionRoutes from './routes/transactions.js';
+import apiKeyRoutes from './routes/api-keys.js';
+import adminRoutes from './routes/admin.js';
+import pointsRoutes from './routes/points.js';
+import adminPointsRoutes from './routes/admin-points.js';
+import referralRoutes from './routes/referrals.js';
+import { createPathBasedAuth } from './middleware/auth.js';
+import { rateLimit } from './middleware/rate-limit.js';
+import { createPathBasedRateLimit } from './middleware/rate-limit.js';
 
 const app = new Hono();
 
 // Middleware
 app.use('*', logger());
 app.use('*', cors({
-  origin: ['http://localhost:3000', 'http://localhost:3001'],
-  allowMethods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
-  allowHeaders: ['Content-Type', 'Authorization'],
+  origin: [
+    'http://localhost:3000', 'http://localhost:3001', 'http://localhost:3002', // Local development
+    'https://app.priv.ing', 'https://priv.ing', 'https://admin.priv.ing' // Production
+  ],
+  allowMethods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS', 'PATCH'],
+  allowHeaders: ['Content-Type', 'Authorization', 'X-API-Key', 'X-Admin-Password'],
 }));
+app.use('*', bodyLimit({ maxSize: 1024 * 1024 })); // 1MB max body size
+
+// Global rate limiting on all API routes
+app.use('/api/*', rateLimit);
+
+// Apply middleware to payment routes
+app.use('/api/payments/*', createPathBasedAuth('/api/payments'));
+app.use('/api/payments/*', createPathBasedRateLimit('/api/payments'));
+app.use('/api/invoices/*', createPathBasedAuth('/api/invoices'));
+app.use('/api/contacts/*', createPathBasedAuth('/api/contacts'));
+app.use('/api/transactions/*', createPathBasedAuth('/api/transactions'));
+app.use('/api/api-keys/*', createPathBasedAuth('/api/api-keys'));
+app.use('/api/referral/*', createPathBasedAuth('/api/referral'));
 
 // Root endpoint
 app.get('/', (c) => c.json({ name: 'priv-api', version: '0.1.0' }));
@@ -28,7 +58,17 @@ app.get('/', (c) => c.json({ name: 'priv-api', version: '0.1.0' }));
 app.route('/', healthRoutes);
 app.route('/', announcementRoutes);
 app.route('/', escrowRoutes);
+app.route('/', paymentRoutes);
 app.route('/', metaRoutes);
+app.route('/', userRoutes);
+app.route('/', contactRoutes);
+app.route('/', invoiceRoutes);
+app.route('/', transactionRoutes);
+app.route('/', apiKeyRoutes);
+app.route('/', adminRoutes);
+app.route('/', pointsRoutes);
+app.route('/', adminPointsRoutes);
+app.route('/', referralRoutes);
 
 // Start server
 async function startServer() {
@@ -48,6 +88,7 @@ async function startServer() {
   // Set indexer for all route handlers
   setAnnouncementIndexer(indexer);
   setEscrowIndexer(indexer);
+  setPaymentIndexer(indexer);
   setMetaIndexer(indexer);
 
   // Start indexing

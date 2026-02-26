@@ -1,7 +1,12 @@
 export interface BotConfig {
-  botToken: string;      // TELEGRAM_BOT_TOKEN env var
-  solanaRpcUrl: string;  // SOLANA_RPC_URL, default devnet
-  payAppUrl: string;     // PAY_APP_URL, default "https://pay.priv.so"
+  botToken: string;
+  solanaRpcUrl: string;
+  payAppUrl: string;
+  apiUrl: string;
+  mode: 'polling' | 'webhook';
+  webhookDomain: string;
+  webhookPort: number;
+  webhookSecret: string;
 }
 
 export function loadConfig(): BotConfig {
@@ -10,12 +15,21 @@ export function loadConfig(): BotConfig {
     throw new Error('TELEGRAM_BOT_TOKEN environment variable is required');
   }
 
-  const solanaRpcUrl = process.env.SOLANA_RPC_URL || 'https://api.devnet.solana.com';
-  const payAppUrl = process.env.PAY_APP_URL || 'https://pay.priv.so';
+  const mode = (process.env.BOT_MODE || 'polling') as 'polling' | 'webhook';
+
+  const webhookDomain = process.env.WEBHOOK_DOMAIN || '';
+  if (mode === 'webhook' && !webhookDomain) {
+    throw new Error('WEBHOOK_DOMAIN is required when BOT_MODE=webhook');
+  }
 
   return {
     botToken,
-    solanaRpcUrl,
-    payAppUrl,
+    solanaRpcUrl: process.env.SOLANA_RPC_URL || 'https://api.devnet.solana.com',
+    payAppUrl: process.env.PAY_APP_URL || 'https://app.priv.ing',
+    apiUrl: process.env.API_URL || 'http://localhost:3012',
+    mode,
+    webhookDomain,
+    webhookPort: parseInt(process.env.WEBHOOK_PORT || '3014', 10),
+    webhookSecret: process.env.WEBHOOK_SECRET || '',
   };
 }

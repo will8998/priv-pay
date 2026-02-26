@@ -4,6 +4,8 @@ import { PublicKey } from '@solana/web3.js';
 
 export const GHOST_REGISTRY_PROGRAM_ID = new PublicKey('GYkaCmNsSBYpsfrBwxsPbR5dPhcpqVguiWSNg23NdD2H');
 export const PAYMENT_ESCROW_PROGRAM_ID = new PublicKey('DkpPVJVzT6fpc7NqCdUbhAA1NPVp996Z8W8ikUqXhKo8');
+export const CONDITIONAL_ESCROW_PROGRAM_ID = new PublicKey('2FqiStCQC47NiQZTsvJf2KvhtLfdjPCXrD9sQLwjS2aU');
+export const MULTISIG_ESCROW_PROGRAM_ID = new PublicKey('8QUdvFopS9nukXFZ8gCVheQ9DEHsqEhiXWvMKSzdEbm3');
 
 // ─── Core Types ───
 
@@ -38,6 +40,26 @@ export interface PaymentEscrow {
   feeBps: number;
 }
 
+/** Milestone escrow state. */
+export interface MilestoneEscrow {
+  address: PublicKey;
+  creator: PublicKey;
+  tokenMint: PublicKey;
+  totalAmount: bigint;
+  releasedAmount: bigint;
+  recipientMeta: MetaAddress | null;
+  claimHash: Uint8Array;
+  expiry: number;
+  milestoneCount: number;
+  milestonesReleased: number;
+  milestoneAmounts: bigint[];
+  milestoneReleased: boolean[];
+  refunded: boolean;
+  nonce: bigint;
+  feeBps: number;
+  createdAt: number;
+}
+
 /** Protocol configuration singleton. */
 export interface ProtocolConfig {
   admin: PublicKey;
@@ -64,6 +86,10 @@ export const SEEDS = {
   ESCROW: enc('escrow'),
   CONFIG: enc('config'),
   ESCROW_VAULT: enc('vault'),
+  MILESTONE_ESCROW: enc('milestone_escrow'),
+  MILESTONE_VAULT: enc('milestone_vault'),
+  MULTISIG_ESCROW: enc('multisig_escrow'),
+  MULTISIG_VAULT: enc('multisig_vault'),
 } as const;
 
 // ─── Errors ───

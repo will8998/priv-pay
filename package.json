@@ -14,5 +14,11 @@
     "tsx": "^4.21.0",
     "turbo": "^2.4.0",
     "typescript": "^5.8.0"
+  },
+  "pnpm": {
+    "overrides": {
+      "@types/react": "^19",
+      "@types/react-dom": "^19"
+    }
   }
 }

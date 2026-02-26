@@ -1,94 +1,117 @@
 'use client';
 
 import { useState } from 'react';
-import { useWallet } from '@solana/wallet-adapter-react';
+import { useWallet, useConnection } from '@/components/WalletProvider';
+import { PublicKey } from '@solana/web3.js';
+import { PrivClient } from '@priv/sdk';
+import { toast } from 'sonner';
+import { getErrorMessage } from '@/lib/errors';
+import { generateMetaAddress, encodeMetaAddress } from '@priv/crypto';
 import { CreatePaymentForm } from '@/components/CreatePaymentForm';
 import { PaymentSuccess } from '@/components/PaymentSuccess';
-import { ConnectWallet } from '@/components/ConnectWallet';
-
-// TODO: Wire up @priv/sdk when client-side compatible
-// In production, this would build real transactions
-function generateMockPaymentUrl(): string {
-  const randomId = Array.from(crypto.getRandomValues(new Uint8Array(16)))
-    .map(b => b.toString(16).padStart(2, '0'))
-    .join('');
-  return `https://pay.priv.so/claim?escrow=${randomId}&secret=${randomId}`;
-}
+import { PageHeader } from '@/components/PageHeader';
 
 export default function CreatePage() {
-  const { connected } = useWallet();
+  const { connected, publicKey, signTransaction } = useWallet();
+  const { connection } = useConnection();
   const [isLoading, setIsLoading] = useState(false);
   const [paymentUrl, setPaymentUrl] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [createdAmount, setCreatedAmount] = useState<string>('');
 
   const handleSubmit = async (data: {
-    recipientMetaAddress: string;
     amount: string;
     tokenMint: string;
     expiry: string;
   }) => {
-    // TODO: Wire up @priv/sdk when client-side compatible
-    // In production, this would:
-    // 1. Derive stealth address from recipient meta-address
-    // 2. Create escrow via SDK
-    // 3. Generate payment link with claim secret
+    if (!publicKey || !signTransaction) {
+      setError('Wallet not connected. Please connect using the sidebar.');
+      return;
+    }
+
     setIsLoading(true);
+    setError(null);
 
-    // Mock delay to simulate transaction
-    await new Promise(resolve => setTimeout(resolve, 2000));
+    try {
+      const walletAdapter = {
+        publicKey,
+        signTransaction,
+      };
 
-    const url = generateMockPaymentUrl();
-    setPaymentUrl(url);
-    setIsLoading(false);
+      const privClient = new PrivClient(connection, walletAdapter);
+
+      const { spendPubkey, viewPubkey } = generateMetaAddress();
+      const recipientMetaAddress = encodeMetaAddress(spendPubkey, viewPubkey);
+
+      const amount = BigInt(Math.floor(parseFloat(data.amount) * 1_000_000));
+      const tokenMint = new PublicKey(data.tokenMint);
+      const expirySeconds = parseInt(data.expiry) * 24 * 60 * 60;
+
+      const result = await privClient.createPaymentLink({
+        recipientMetaAddress,
+        amount,
+        tokenMint,
+        expirySeconds,
+      });
+
+      // Record transaction in localStorage
+      try {
+        const existing = JSON.parse(localStorage.getItem('priv_transactions') || '[]');
+        existing.push({
+          type: 'sent',
+          amount: String(amount),
+          tokenMint: data.tokenMint,
+          txSignature: result.claimSecretHex ? 'pending' : '',
+          escrowAddress: result.escrowAddress.toBase58(),
+          timestamp: new Date().toISOString(),
+          status: 'pending',
+        });
+        localStorage.setItem('priv_transactions', JSON.stringify(existing));
+      } catch (e) {
+        console.error('Failed to save transaction:', e);
+      }
+
+      setPaymentUrl(`${window.location.origin}${result.paymentUrl}`);
+      setCreatedAmount(data.amount);
+      toast.success('Payment link created');
+    } catch (err) {
+      console.error('Failed to create payment:', err);
+      setError(getErrorMessage(err));
+      toast.error(getErrorMessage(err));
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   if (paymentUrl) {
     return (
-      <div className="bg-white min-h-screen">
-        <div className="max-w-2xl mx-auto px-4 py-16 md:py-24">
-          <PaymentSuccess type="created" paymentUrl={paymentUrl} />
+      <div className="px-4 py-4 md:px-6 md:py-6 max-w-2xl mx-auto animate-fade-in">
+        <PageHeader title="Send Payment" description="Payment created successfully" />
+        <div className="bg-white border border-[rgba(0,0,0,0.08)] rounded-none p-4 md:p-6">
+          <PaymentSuccess type="created" paymentUrl={paymentUrl} amount={createdAmount} senderAddress={publicKey?.toBase58()} />
         </div>
       </div>
     );
   }
 
   return (
-    <div className="bg-white min-h-screen">
-      <div className="max-w-2xl mx-auto px-4 py-16 md:py-24">
-        {/* Header */}
-        <div className="text-center mb-12">
-          <h1 className="text-3xl font-semibold text-[#0a0a0a] tracking-tight mb-4">
-            Create Payment
-          </h1>
-          <p className="text-[#525252] text-lg leading-relaxed">
-            Generate a private payment link to share with the recipient.
-          </p>
-        </div>
+    <div className="px-4 py-4 md:px-6 md:py-6 max-w-2xl mx-auto animate-fade-in">
+      <PageHeader title="Send Payment" description="Generate a confidential payment link" />
 
-        {!connected ? (
-          <div className="bg-[#fafafa] border border-[#e5e5e5] p-8 text-center">
-            <svg className="w-12 h-12 text-[#737373] mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-            </svg>
-            <h3 className="text-xl font-semibold text-[#0a0a0a] mb-2">Connect Your Wallet</h3>
-            <p className="text-[#525252] mb-6">
-              Connect your Solana wallet to create a payment link.
-            </p>
-            <div className="flex justify-center">
-              <ConnectWallet />
-            </div>
-          </div>
-        ) : (
-          <div className="border border-[#e5e5e5] bg-white p-8">
-            <CreatePaymentForm onSubmit={handleSubmit} isLoading={isLoading} />
-          </div>
-        )}
-
-        {/* Info */}
-        <div className="mt-8 text-center">
-          <p className="text-[#737373] text-sm">
-            Payment links use stealth addresses — the recipient's identity stays private.
-          </p>
+      {!connected && (
+        <div className="border-l-2 border-[#059669] bg-white px-4 py-3 mb-6">
+          <p className="text-[#425466] text-sm">Connect your Solana wallet to create a confidential payment. Your wallet signs the transaction — we never store your keys.</p>
         </div>
+      )}
+
+      {error && (
+        <div className="border-l-2 border-[#dc2626] bg-[#fef2f2] px-4 py-3 mb-6">
+          <p className="text-[#dc2626] text-sm">{error}</p>
+        </div>
+      )}
+
+      <div className="bg-white border border-[rgba(0,0,0,0.08)] rounded-none p-4 md:p-6">
+        <CreatePaymentForm onSubmit={handleSubmit} isLoading={isLoading} disabled={!connected} />
       </div>
     </div>
   );

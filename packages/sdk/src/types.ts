@@ -5,6 +5,7 @@ export type {
   MetaAddress,
   Announcement,
   PaymentEscrow,
+  MilestoneEscrow,
   ProtocolConfig,
   PrivError,
   InvalidMetaAddressError,
@@ -36,6 +37,7 @@ export interface CreatePaymentLinkResult {
   paymentUrl: string;
   escrowAddress: PublicKey;
   claimSecret: Uint8Array;
+  claimSecretHex: string;
   nonce: bigint;
 }
 
@@ -138,7 +140,7 @@ export interface CreateCreatePaymentIxParams {
   claimHash: Uint8Array;
   recipientSpendPubkey: Uint8Array;
   recipientViewPubkey: Uint8Array;
-  expirySeconds: number;
+  expiry: number; // absolute Unix timestamp (seconds)
   nonce: bigint;
 }
 
@@ -151,6 +153,8 @@ export interface CreateClaimPaymentIxParams {
   escrowAddress: PublicKey;
   claimSecret: Uint8Array;
   feeRecipientTokenAccount: PublicKey;
+  tokenMint: PublicKey;
+  creator: PublicKey;  // original payment creator (for rent refund)
 }
 
 /**
@@ -160,4 +164,185 @@ export interface CreateRefundPaymentIxParams {
   creator: PublicKey;
   creatorTokenAccount: PublicKey;
   escrowAddress: PublicKey;
+  tokenMint: PublicKey;
+}
+
+/**
+ * Parameters for creating a create milestone escrow instruction.
+ */
+export interface CreateCreateMilestoneEscrowIxParams {
+  creator: PublicKey;
+  creatorTokenAccount: PublicKey;
+  tokenMint: PublicKey;
+  totalAmount: bigint;
+  claimHash: Uint8Array;
+  recipientSpendPubkey: Uint8Array;
+  recipientViewPubkey: Uint8Array;
+  expiry: number; // absolute Unix timestamp (seconds)
+  nonce: bigint;
+  milestoneAmounts: bigint[];
+}
+
+/**
+ * Parameters for creating a release milestone instruction.
+ */
+export interface CreateReleaseMilestoneIxParams {
+  creator: PublicKey;
+  creatorTokenAccount: PublicKey;
+  claimer: PublicKey;
+  claimerTokenAccount: PublicKey;
+  escrowAddress: PublicKey;
+  milestoneIndex: number;
+  claimSecret: Uint8Array;
+  tokenMint: PublicKey;
+}
+
+/**
+ * Parameters for creating a refund unreleased instruction.
+ */
+export interface CreateRefundUnreleasedIxParams {
+  creator: PublicKey;
+  creatorTokenAccount: PublicKey;
+  escrowAddress: PublicKey;
+  tokenMint: PublicKey;
+}
+
+/**
+ * Multisig escrow state.
+ */
+export interface MultisigEscrow {
+  address: PublicKey;
+  creator: PublicKey;
+  tokenMint: PublicKey;
+  amount: bigint;
+  recipientSpendPubkey: Uint8Array;
+  recipientViewPubkey: Uint8Array;
+  claimHash: Uint8Array;
+  expiry: number;
+  approverCount: number;
+  requiredApprovals: number;
+  currentApprovals: number;
+  approvers: PublicKey[];
+  approvalBitmap: number;
+  released: boolean;
+  refunded: boolean;
+  nonce: bigint;
+  feeBps: number;
+  createdAt: number;
+}
+
+/**
+ * Parameters for creating a create multisig escrow instruction.
+ */
+export interface CreateCreateMultisigEscrowIxParams {
+  creator: PublicKey;
+  creatorTokenAccount: PublicKey;
+  tokenMint: PublicKey;
+  amount: bigint;
+  claimHash: Uint8Array;
+  recipientSpendPubkey: Uint8Array;
+  recipientViewPubkey: Uint8Array;
+  expiry: number; // absolute Unix timestamp (seconds)
+  nonce: bigint;
+  approverCount: number;
+  requiredApprovals: number;
+  approvers: PublicKey[];
+}
+
+/**
+ * Parameters for creating an approve release instruction.
+ */
+export interface CreateApproveReleaseIxParams {
+  approver: PublicKey;
+  escrowAddress: PublicKey;
+}
+
+/**
+ * Parameters for creating an execute release instruction.
+ */
+export interface CreateExecuteReleaseIxParams {
+  claimer: PublicKey;
+  claimerTokenAccount: PublicKey;
+  escrowAddress: PublicKey;
+  claimSecret: Uint8Array;
+  feeRecipientTokenAccount: PublicKey;
+  tokenMint: PublicKey;
+  creator: PublicKey; // original escrow creator (for rent refund)
+}
+
+/**
+ * Parameters for creating a refund multisig escrow instruction.
+ */
+export interface CreateRefundMultisigEscrowIxParams {
+  creator: PublicKey;
+  creatorTokenAccount: PublicKey;
+  escrowAddress: PublicKey;
+  tokenMint: PublicKey;
+}
+
+/**
+ * Parameters for creating a multisig escrow.
+ */
+export interface CreateMultisigEscrowParams {
+  recipientMetaAddress: string; // "priv:ma:<hex>" encoded
+  amount: bigint;
+  tokenMint: PublicKey;
+  expirySeconds?: number; // default 7 days
+  requiredApprovals: number;
+  approvers: PublicKey[];
+}
+
+/**
+ * Result of creating a multisig escrow.
+ */
+export interface CreateMultisigEscrowResult {
+  escrowUrl: string;
+  escrowAddress: PublicKey;
+  claimSecret: Uint8Array;
+  claimSecretHex: string;
+  nonce: bigint;
+}
+
+/**
+ * Parameters for approving a multisig release.
+ */
+export interface ApproveMultisigReleaseParams {
+  escrowAddress: PublicKey;
+}
+
+/**
+ * Result of approving a multisig release.
+ */
+export interface ApproveMultisigReleaseResult {
+  txSignature: string;
+}
+
+/**
+ * Parameters for executing a multisig release.
+ */
+export interface ExecuteMultisigReleaseParams {
+  escrowAddress: PublicKey;
+  claimSecret: Uint8Array;
+  claimerTokenAccount?: PublicKey; // auto-derive ATA if not provided
+}
+
+/**
+ * Result of executing a multisig release.
+ */
+export interface ExecuteMultisigReleaseResult {
+  txSignature: string;
+}
+
+/**
+ * Parameters for refunding a multisig escrow.
+ */
+export interface RefundMultisigEscrowParams {
+  escrowAddress: PublicKey;
+}
+
+/**
+ * Result of refunding a multisig escrow.
+ */
+export interface RefundMultisigEscrowResult {
+  txSignature: string;
 }

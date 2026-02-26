@@ -1,10 +1,49 @@
 import type { Metadata } from 'next';
+import { DM_Sans, JetBrains_Mono } from 'next/font/google';
 import { WalletContextProvider } from '@/components/WalletProvider';
+import { NetworkProvider } from '@/lib/network-config';
+import { Sidebar } from '@/components/Sidebar';
+import { TopBar } from '@/components/TopBar';
+import { CommandPaletteProvider, CommandPalette } from '@/components/CommandPalette';
+import { Toaster } from 'sonner';
 import './globals.css';
+import { UnicornBackground } from '@/components/UnicornBackground';
+import { BottomTabBar } from '@/components/BottomTabBar';
+
+const dmSans = DM_Sans({
+  subsets: ['latin'],
+  variable: '--font-sans',
+  display: 'swap',
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ['latin'],
+  variable: '--font-mono',
+  display: 'swap',
+});
 
 export const metadata: Metadata = {
-  title: 'PRIV - Private Payments',
-  description: 'Create and claim private payment links on Solana',
+  title: 'PRIV — Confidential Payments',
+  description: 'Send and receive confidential payments on Solana with stealth addresses. Zero traceability, instant settlement.',
+  metadataBase: new URL('https://app.priv.ing'),
+  openGraph: {
+    title: 'PRIV — Confidential Payments',
+    description: 'Send and receive confidential payments on Solana with stealth addresses. Zero traceability, instant settlement.',
+    url: 'https://app.priv.ing',
+    siteName: 'PRIV',
+    locale: 'en_US',
+    type: 'website',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'PRIV — Confidential Payments',
+    description: 'Send and receive confidential payments on Solana with stealth addresses.',
+  },
+  icons: {
+    icon: [
+      { url: '/icon.svg', type: 'image/svg+xml' },
+    ],
+  },
 };
 
 export default function RootLayout({
@@ -13,26 +52,32 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">
-      <body className="bg-white text-[#0a0a0a] min-h-screen font-sans">
+    <html lang="en" className={`${dmSans.variable} ${jetbrainsMono.variable}`}>
+      <body className="bg-transparent text-[#0A2540] font-[family-name:var(--font-sans)] antialiased">
+        <UnicornBackground />
         <WalletContextProvider>
-          <div className="flex flex-col min-h-screen">
-            <header className="border-b border-[#e5e5e5] bg-white sticky top-0 z-50">
-              <div className="container mx-auto px-4 py-4 flex items-center justify-between">
-                <h1 className="text-[#0a0a0a] font-semibold text-xl tracking-tight">
-                  PRIV
-                </h1>
-              </div>
-            </header>
-            <main className="flex-1">
-              {children}
-            </main>
-            <footer className="border-t border-[#e5e5e5] bg-white">
-              <div className="container mx-auto px-4 py-6 text-center text-[#737373] text-sm">
-                <p>Private payments on Solana</p>
-              </div>
-            </footer>
-          </div>
+          <NetworkProvider>
+            <div className="relative z-10 flex h-dvh overflow-hidden">
+              <Sidebar />
+              <Toaster
+                position="top-center"
+                richColors
+                toastOptions={{
+                  className: 'font-[family-name:var(--font-sans)]',
+                }}
+              />
+              <CommandPaletteProvider>
+                <div className="flex-1 flex flex-col overflow-hidden">
+                  <TopBar />
+                  <main className="flex-1 overflow-y-auto bg-white/40 backdrop-blur-md pb-20 md:pb-0">
+                    {children}
+                  </main>
+                </div>
+                <CommandPalette />
+              </CommandPaletteProvider>
+              <BottomTabBar />
+            </div>
+          </NetworkProvider>
         </WalletContextProvider>
       </body>
     </html>

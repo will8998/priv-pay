@@ -1,75 +1,88 @@
 'use client';
 
-import { Suspense } from 'react';
+import { Suspense, useState, useEffect } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { ClaimPayment } from '@/components/ClaimPayment';
+import { PageHeader } from '@/components/PageHeader';
+import { EmptyState } from '@/components/EmptyState';
 import Link from 'next/link';
 
 function ClaimContent() {
   const searchParams = useSearchParams();
   const escrow = searchParams.get('escrow');
-  const secret = searchParams.get('secret');
+  
+  // Read secret from URL hash fragment (preferred) or query param (backwards compat)
+  const [secret, setSecret] = useState<string | null>(null);
+  
+  useEffect(() => {
+    // Try hash fragment first: #secret=abc123
+    const hash = window.location.hash;
+    if (hash) {
+      const hashParams = new URLSearchParams(hash.slice(1));
+      const hashSecret = hashParams.get('secret');
+      if (hashSecret) {
+        setSecret(hashSecret);
+        return;
+      }
+    }
+    // Fall back to query param for old links: ?secret=abc123
+    const querySecret = searchParams.get('secret');
+    if (querySecret) {
+      setSecret(querySecret);
+    }
+  }, [searchParams]);
+
+  // Store referral code from ?ref= param in localStorage
+  useEffect(() => {
+    const refCode = searchParams.get('ref');
+    if (refCode) {
+      localStorage.setItem('priv_referral_code', refCode);
+    }
+  }, [searchParams]);
 
   if (!escrow || !secret) {
     return (
-      <div className="max-w-lg mx-auto text-center">
-        <div className="bg-[#fafafa] border border-[#e5e5e5] p-8">
-          <svg className="w-16 h-16 text-[#737373] mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z" />
+      <EmptyState
+        title="Missing Payment Info"
+        description="This page requires a valid payment link with an escrow address and claim secret."
+        actionLabel="Back to Dashboard"
+        actionHref="/"
+        icon={
+          <svg className="w-6 h-6" fill="none" stroke="currentColor" strokeWidth="1.5" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
           </svg>
-          <h2 className="text-2xl font-semibold text-[#0a0a0a] mb-3">Missing Payment Info</h2>
-          <p className="text-[#525252] mb-6">
-            This page requires a valid payment link with escrow address and claim secret.
-          </p>
-          <div className="bg-white border border-[#e5e5e5] p-4 mb-6 text-left">
-            <p className="text-[#0a0a0a] text-sm font-mono">
-              /claim?escrow=&lt;address&gt;&amp;secret=&lt;secret&gt;
-            </p>
-          </div>
-          <Link
-            href="/"
-            className="inline-flex items-center gap-2 px-6 py-3 bg-[#059669] hover:bg-[#047857] text-white border border-[#059669] transition-colors font-medium"
-          >
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-            </svg>
-            Back to Home
-          </Link>
-        </div>
-      </div>
+        }
+      />
     );
   }
 
-  return <ClaimPayment escrowAddress={escrow} claimSecret={secret} />;
+  return (
+    <div className="bg-white border border-[rgba(0,0,0,0.08)] rounded-none p-4 md:p-6 animate-entrance">
+      <ClaimPayment escrowAddress={escrow} claimSecret={secret} />
+    </div>
+  );
 }
 
 function ClaimLoading() {
   return (
-    <div className="max-w-lg mx-auto text-center py-12">
-      <div className="animate-spin h-8 w-8 border-2 border-[#059669] border-t-transparent mx-auto mb-4"></div>
-      <p className="text-[#525252]">Loading payment details...</p>
+    <div className="bg-white border border-[rgba(0,0,0,0.08)] rounded-none p-4 md:p-6">
+      <div className="space-y-4">
+        <div className="h-6 w-48 skeleton-shimmer" />
+        <div className="h-12 w-32 skeleton-shimmer" />
+        <div className="h-4 w-64 skeleton-shimmer" />
+        <div className="mt-6 h-12 w-full skeleton-shimmer" />
+      </div>
     </div>
   );
 }
 
 export default function ClaimPage() {
   return (
-    <div className="bg-white min-h-screen">
-      <div className="max-w-2xl mx-auto px-4 py-16 md:py-24">
-        {/* Header */}
-        <div className="text-center mb-12">
-          <h1 className="text-3xl font-semibold text-[#0a0a0a] tracking-tight mb-4">
-            Claim Payment
-          </h1>
-          <p className="text-[#525252] text-lg leading-relaxed">
-            Claim a private payment to your wallet.
-          </p>
-        </div>
-
-        <Suspense fallback={<ClaimLoading />}>
-          <ClaimContent />
-        </Suspense>
-      </div>
+    <div className="px-4 py-4 md:px-6 md:py-6 max-w-2xl mx-auto animate-fade-in">
+      <PageHeader title="Claim Payment" description="Claim a confidential payment to your wallet" />
+      <Suspense fallback={<ClaimLoading />}>
+        <ClaimContent />
+      </Suspense>
     </div>
   );
 }

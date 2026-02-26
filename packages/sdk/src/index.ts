@@ -12,6 +12,10 @@ export {
   findEscrow,
   findEscrowVault,
   findConfig,
+  findMilestoneEscrow,
+  findMilestoneVault,
+  findMultisigEscrow,
+  findMultisigVault,
 } from './pda.js';
 
 // Transaction instruction builders
@@ -22,6 +26,21 @@ export {
   createClaimPaymentIx,
   createRefundPaymentIx,
 } from './instructions.js';
+
+// Multisig escrow instruction builders
+export {
+  createCreateMultisigEscrowIx,
+  createApproveReleaseIx,
+  createExecuteReleaseIx,
+  createRefundMultisigEscrowIx,
+} from './multisig-instructions.js';
+
+// Milestone escrow instruction builders
+export {
+  createCreateMilestoneEscrowIx,
+  createReleaseMilestoneIx,
+  createRefundUnreleasedIx,
+} from './milestone-instructions.js';
 
 // Types and interfaces
 export type {
@@ -41,10 +60,28 @@ export type {
   CreateCreatePaymentIxParams,
   CreateClaimPaymentIxParams,
   CreateRefundPaymentIxParams,
+  CreateCreateMilestoneEscrowIxParams,
+  CreateReleaseMilestoneIxParams,
+  CreateRefundUnreleasedIxParams,
+  // Multisig escrow types
+  MultisigEscrow,
+  CreateCreateMultisigEscrowIxParams,
+  CreateApproveReleaseIxParams,
+  CreateExecuteReleaseIxParams,
+  CreateRefundMultisigEscrowIxParams,
+  CreateMultisigEscrowParams,
+  CreateMultisigEscrowResult,
+  ApproveMultisigReleaseParams,
+  ApproveMultisigReleaseResult,
+  ExecuteMultisigReleaseParams,
+  ExecuteMultisigReleaseResult,
+  RefundMultisigEscrowParams,
+  RefundMultisigEscrowResult,
   // Re-exported from @priv/common
   MetaAddress,
   Announcement,
   PaymentEscrow,
+  MilestoneEscrow,
   ProtocolConfig,
   PrivError,
   InvalidMetaAddressError,

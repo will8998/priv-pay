@@ -96,12 +96,6 @@ pub mod ghost_registry {
         Ok(())
     }
 
-    /// Claim tokens from stealth address (placeholder)
-    pub fn claim_from_stealth(_ctx: Context<ClaimFromStealth>) -> Result<()> {
-        // This is a placeholder - actual claim happens via payment-escrow program
-        // Just close the announcement to mark it as claimed
-        Ok(())
-    }
 }
 
 // Account Structures
@@ -197,7 +191,6 @@ pub struct CloseMetaAddress<'info> {
 
 #[derive(Accounts)]
 #[instruction(ephemeral_pubkey: [u8; 32], stealth_address: [u8; 32], encrypted_metadata: Vec<u8>, amount: u64)]
-#[instruction(ephemeral_pubkey: [u8; 32], stealth_address: [u8; 32], encrypted_metadata: Vec<u8>, amount: u64)]
 pub struct SendToStealth<'info> {
     #[account(
         init,
@@ -239,18 +232,6 @@ pub struct SendToStealth<'info> {
 }
 
 #[derive(Accounts)]
-pub struct ClaimFromStealth<'info> {
-    #[account(
-        mut,
-        close = claimer,
-        seeds = [b"announce", announcement.stealth_address.as_ref()],
-        bump = announcement.bump
-    )]
-    pub announcement: Account<'info, Announcement>,
-
-    #[account(mut)]
-    pub claimer: Signer<'info>,
-}
 
 // Error Codes
 

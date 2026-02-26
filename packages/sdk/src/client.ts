@@ -106,9 +106,9 @@ export class PrivClient {
       tokenMint,
       amount,
       claimHash,
-      recipientSpendPubkey,
-      recipientViewPubkey,
-      expirySeconds,
+      recipientSpendPubkey: recipientSpendPubkey,
+      recipientViewPubkey: recipientViewPubkey,
+      expiry: Math.floor(Date.now() / 1000) + expirySeconds,
       nonce,
     });
 
@@ -118,12 +118,13 @@ export class PrivClient {
 
     // Generate payment URL
     const secretHex = bytesToHex(claimSecret);
-    const paymentUrl = `https://pay.priv.so/claim?escrow=${escrowAddress.toBase58()}&secret=${secretHex}`;
+    const paymentUrl = `/claim?escrow=${escrowAddress.toBase58()}&secret=${secretHex}`;
 
     return {
       paymentUrl,
       escrowAddress,
       claimSecret,
+      claimSecretHex: secretHex,
       nonce,
     };
   }
@@ -189,6 +190,8 @@ export class PrivClient {
       escrowAddress,
       claimSecret,
       feeRecipientTokenAccount,
+      tokenMint: escrow.tokenMint,
+      creator: escrow.creator,
     });
 
     instructions.push(claimPaymentIx);
@@ -239,6 +242,7 @@ export class PrivClient {
       creator: this.wallet.publicKey,
       creatorTokenAccount,
       escrowAddress,
+      tokenMint: escrow.tokenMint,
     });
 
     // Build and send transaction

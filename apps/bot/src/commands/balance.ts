@@ -1,84 +1,53 @@
 import { CommandContext, Context } from 'grammy';
 import { Connection, PublicKey, LAMPORTS_PER_SOL } from '@solana/web3.js';
 import { loadConfig } from '../config.js';
+import { balanceActions } from '../keyboards.js';
+import { escMd2 } from '../utils.js';
 
 export async function handleBalance(ctx: CommandContext<Context>) {
   const config = loadConfig();
-  const walletAddress = ctx.match?.toString().trim();
-  
-  if (!walletAddress) {
-    await ctx.reply(
-      `❌ **Missing wallet address**
+  const address = ctx.match?.toString().trim();
 
-Usage: \`/balance <wallet_address>\`
-
-Example:
-\`/balance 9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM\`
-
-Please provide a valid Solana wallet address.`,
-      { parse_mode: 'Markdown' }
-    );
+  if (!address) {
+    await ctx.reply('Send me a wallet address\\.', {
+      parse_mode: 'MarkdownV2',
+    });
     return;
   }
 
-  // Validate wallet address format
   let publicKey: PublicKey;
   try {
-    publicKey = new PublicKey(walletAddress);
-  } catch (error) {
-    await ctx.reply(
-      `❌ **Invalid wallet address**
-
-The provided address is not a valid Solana public key.
-
-Example of valid address:
-\`9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM\`
-
-Please check the address and try again.`,
-      { parse_mode: 'Markdown' }
-    );
+    publicKey = new PublicKey(address);
+  } catch {
+    await ctx.reply(`That doesn't look like a valid address\\. Check and try again\\.`, {
+      parse_mode: 'MarkdownV2',
+    });
     return;
   }
 
-  // Show loading message
-  const loadingMessage = await ctx.reply('🔍 Checking balance...');
+  const loading = await ctx.reply('Checking…');
 
   try {
     const connection = new Connection(config.solanaRpcUrl, 'confirmed');
-    const balance = await connection.getBalance(publicKey);
-    const solBalance = balance / LAMPORTS_PER_SOL;
+    const lamports = await connection.getBalance(publicKey);
+    const sol = lamports / LAMPORTS_PER_SOL;
 
-    // Delete loading message and send result
-    await ctx.api.deleteMessage(ctx.chat.id, loadingMessage.message_id);
+    await ctx.api.deleteMessage(ctx.chat.id, loading.message_id);
 
-    const message = `💰 **Wallet Balance**
+    const short = `${address.slice(0, 4)}…${address.slice(-4)}`;
+    const status = sol === 0 ? '⚠️ Empty' : sol < 0.01 ? '⚠️ Low' : '✅';
 
-**Address:** \`${walletAddress}\`
-**SOL Balance:** ${solBalance.toFixed(6)} SOL
-**Lamports:** ${balance.toLocaleString()}
-
-**Network:** ${config.solanaRpcUrl.includes('devnet') ? 'Devnet' : config.solanaRpcUrl.includes('testnet') ? 'Testnet' : 'Mainnet'}
-
-${solBalance === 0 ? '⚠️ This wallet has no SOL balance.' : solBalance < 0.001 ? '⚠️ Low balance - may not be enough for transaction fees.' : '✅ Sufficient balance for transactions.'}`;
-
-    await ctx.reply(message, { parse_mode: 'Markdown' });
-
-  } catch (error) {
-    // Delete loading message
-    await ctx.api.deleteMessage(ctx.chat.id, loadingMessage.message_id);
-
-    console.error('Error fetching balance:', error);
-    
     await ctx.reply(
-      `❌ **Error fetching balance**
-
-Unable to retrieve balance for this address. This could be due to:
-• Network connectivity issues
-• Invalid address format
-• RPC endpoint temporarily unavailable
-
-Please try again later or verify the address is correct.`,
-      { parse_mode: 'Markdown' }
+      `${status} *${escMd2(short)}*\n\n*${escMd2(sol.toFixed(4))} SOL*`,
+      {
+        parse_mode: 'MarkdownV2',
+        reply_markup: balanceActions(),
+      }
     );
+  } catch {
+    await ctx.api.deleteMessage(ctx.chat.id, loading.message_id);
+    await ctx.reply(`Couldn't check balance\\. Try again later\\.`, {
+      parse_mode: 'MarkdownV2',
+    });
   }
 }

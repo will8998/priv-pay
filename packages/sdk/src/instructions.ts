@@ -42,6 +42,16 @@ function serializeU64(value: bigint): Uint8Array {
 }
 
 /**
+ * Serializes an i64 as 8 bytes little-endian.
+ */
+function serializeI64(value: bigint): Uint8Array {
+  const buffer = new ArrayBuffer(8);
+  const view = new DataView(buffer);
+  view.setBigInt64(0, value, true); // little-endian
+  return new Uint8Array(buffer);
+}
+
+/**
  * Serializes a u32 as 4 bytes little-endian.
  */
 function serializeU32(value: number): Uint8Array {
@@ -188,29 +198,31 @@ export function createCreatePaymentIx(params: CreateCreatePaymentIxParams): Tran
     claimHash,
     recipientSpendPubkey,
     recipientViewPubkey,
-    expirySeconds,
+    expiry,
     nonce,
   } = params;
 
   // Compute discriminator
   const discriminator = getInstructionDiscriminator('create_payment');
 
-  // Serialize instruction data
-  const amountBytes = serializeU64(amount);
+  // Serialize instruction data matching Anchor instruction order:
+  // nonce: u64, claim_hash: [u8; 32], amount: u64, expiry: i64,
+  // recipient_spend_pubkey: [u8; 32], recipient_view_pubkey: [u8; 32]
+  const nonceBytes = serializeU64(nonce);
   const claimHashBytes = new Uint8Array(claimHash);
+  const amountBytes = serializeU64(amount);
+  const expiryBytes = serializeI64(BigInt(expiry));
   const recipientSpendPubkeyBytes = new Uint8Array(recipientSpendPubkey);
   const recipientViewPubkeyBytes = new Uint8Array(recipientViewPubkey);
-  const expirySecondsBytes = serializeU32(expirySeconds);
-  const nonceBytes = serializeU64(nonce);
 
   const data = concatBytes(
     discriminator,
-    amountBytes,
+    nonceBytes,
     claimHashBytes,
+    amountBytes,
+    expiryBytes,
     recipientSpendPubkeyBytes,
-    recipientViewPubkeyBytes,
-    expirySecondsBytes,
-    nonceBytes
+    recipientViewPubkeyBytes
   );
 
   // Derive PDAs
@@ -218,17 +230,19 @@ export function createCreatePaymentIx(params: CreateCreatePaymentIxParams): Tran
   const [vault] = findEscrowVault(escrow);
   const [config] = findConfig();
 
-  // Build accounts
+  // Build accounts — order MUST match Anchor CreatePayment struct:
+  // config, escrow, vault, token_mint, creator_ata, creator, token_program,
+  // associated_token_program, system_program
   const accounts: AccountMeta[] = [
-    { pubkey: creator, isSigner: true, isWritable: false },
-    { pubkey: creatorTokenAccount, isSigner: false, isWritable: true },
+    { pubkey: config, isSigner: false, isWritable: false },
     { pubkey: escrow, isSigner: false, isWritable: true },
     { pubkey: vault, isSigner: false, isWritable: true },
     { pubkey: tokenMint, isSigner: false, isWritable: false },
-    { pubkey: config, isSigner: false, isWritable: false },
+    { pubkey: creatorTokenAccount, isSigner: false, isWritable: true },
+    { pubkey: creator, isSigner: true, isWritable: true },
     { pubkey: TOKEN_PROGRAM_ID, isSigner: false, isWritable: false },
+    { pubkey: ASSOCIATED_TOKEN_PROGRAM_ID, isSigner: false, isWritable: false },
     { pubkey: SystemProgram.programId, isSigner: false, isWritable: false },
-    { pubkey: SYSVAR_RENT_PUBKEY, isSigner: false, isWritable: false },
   ];
 
   return new TransactionInstruction({
@@ -242,29 +256,36 @@ export function createCreatePaymentIx(params: CreateCreatePaymentIxParams): Tran
  * Creates a claim payment instruction for the payment-escrow program.
  */
 export function createClaimPaymentIx(params: CreateClaimPaymentIxParams): TransactionInstruction {
-  const { claimer, claimerTokenAccount, escrowAddress, claimSecret, feeRecipientTokenAccount } = params;
+  const { claimer, claimerTokenAccount, escrowAddress, claimSecret, feeRecipientTokenAccount, tokenMint, creator } = params;
 
   // Compute discriminator
   const discriminator = getInstructionDiscriminator('claim_payment');
 
-  // Serialize instruction data
+  // Serialize instruction data — claim_secret is Vec<u8> in Anchor (4-byte length prefix)
   const claimSecretBytes = new Uint8Array(claimSecret);
+  const claimSecretLenBytes = serializeU32(claimSecretBytes.length);
 
-  const data = concatBytes(discriminator, claimSecretBytes);
+  const data = concatBytes(discriminator, claimSecretLenBytes, claimSecretBytes);
 
   // Derive PDAs
   const [vault] = findEscrowVault(escrowAddress);
   const [config] = findConfig();
 
-  // Build accounts
+  // Build accounts — order MUST match Anchor ClaimPayment struct:
+  // config, escrow, vault, token_mint, claimer_ata, fee_recipient_ata,
+  // creator, claimer, token_program, associated_token_program, system_program
   const accounts: AccountMeta[] = [
-    { pubkey: claimer, isSigner: true, isWritable: false },
-    { pubkey: claimerTokenAccount, isSigner: false, isWritable: true },
+    { pubkey: config, isSigner: false, isWritable: false },
     { pubkey: escrowAddress, isSigner: false, isWritable: true },
     { pubkey: vault, isSigner: false, isWritable: true },
+    { pubkey: tokenMint, isSigner: false, isWritable: false },
+    { pubkey: claimerTokenAccount, isSigner: false, isWritable: true },
     { pubkey: feeRecipientTokenAccount, isSigner: false, isWritable: true },
-    { pubkey: config, isSigner: false, isWritable: false },
+    { pubkey: creator, isSigner: false, isWritable: true },
+    { pubkey: claimer, isSigner: true, isWritable: true },
     { pubkey: TOKEN_PROGRAM_ID, isSigner: false, isWritable: false },
+    { pubkey: ASSOCIATED_TOKEN_PROGRAM_ID, isSigner: false, isWritable: false },
+    { pubkey: SystemProgram.programId, isSigner: false, isWritable: false },
   ];
 
   return new TransactionInstruction({
@@ -278,7 +299,7 @@ export function createClaimPaymentIx(params: CreateClaimPaymentIxParams): Transa
  * Creates a refund payment instruction for the payment-escrow program.
  */
 export function createRefundPaymentIx(params: CreateRefundPaymentIxParams): TransactionInstruction {
-  const { creator, creatorTokenAccount, escrowAddress } = params;
+  const { creator, creatorTokenAccount, escrowAddress, tokenMint } = params;
 
   // Compute discriminator
   const discriminator = getInstructionDiscriminator('refund_payment');
@@ -289,12 +310,14 @@ export function createRefundPaymentIx(params: CreateRefundPaymentIxParams): Tran
   // Derive PDAs
   const [vault] = findEscrowVault(escrowAddress);
 
-  // Build accounts
+  // Build accounts — order MUST match Anchor RefundPayment struct:
+  // escrow, vault, token_mint, creator_ata, creator, token_program
   const accounts: AccountMeta[] = [
-    { pubkey: creator, isSigner: true, isWritable: false },
-    { pubkey: creatorTokenAccount, isSigner: false, isWritable: true },
     { pubkey: escrowAddress, isSigner: false, isWritable: true },
     { pubkey: vault, isSigner: false, isWritable: true },
+    { pubkey: tokenMint, isSigner: false, isWritable: false },
+    { pubkey: creatorTokenAccount, isSigner: false, isWritable: true },
+    { pubkey: creator, isSigner: true, isWritable: true },
     { pubkey: TOKEN_PROGRAM_ID, isSigner: false, isWritable: false },
   ];
 

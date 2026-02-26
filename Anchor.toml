@@ -7,6 +7,8 @@ skip-lint = false
 [programs.devnet]
 ghost_registry = "GYkaCmNsSBYpsfrBwxsPbR5dPhcpqVguiWSNg23NdD2H"
 payment_escrow = "DkpPVJVzT6fpc7NqCdUbhAA1NPVp996Z8W8ikUqXhKo8"
+multisig_escrow = "8QUdvFopS9nukXFZ8gCVheQ9DEHsqEhiXWvMKSzdEbm3"
+conditional_escrow = "2FqiStCQC47NiQZTsvJf2KvhtLfdjPCXrD9sQLwjS2aU"
 
 [registry]
 url = "https://api.apr.dev"
