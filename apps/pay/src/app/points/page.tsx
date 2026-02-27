@@ -137,20 +137,20 @@ export default function PointsPage() {
       />
       
       {!connected ? (
-        <div className="bg-white border border-[rgba(0,0,0,0.08)] rounded-none p-6 animate-entrance text-center">
-          <div className="text-[#697386] text-sm">
+        <div className="bg-[var(--color-surface)] border border-[var(--border-subtle)] rounded-none p-6 animate-entrance text-center">
+          <div className="text-[var(--color-muted)] text-sm">
             Connect your wallet to view your points
           </div>
         </div>
       ) : loading ? (
-        <div className="bg-white border border-[rgba(0,0,0,0.08)] rounded-none p-6 animate-entrance text-center">
-          <div className="text-[#697386] text-sm">
+        <div className="bg-[var(--color-surface)] border border-[var(--border-subtle)] rounded-none p-6 animate-entrance text-center">
+          <div className="text-[var(--color-muted)] text-sm">
             Loading your points data...
           </div>
         </div>
       ) : error ? (
-        <div className="bg-white border border-[rgba(0,0,0,0.08)] rounded-none p-6 animate-entrance text-center">
-          <div className="text-red-600 text-sm">
+        <div className="bg-[var(--color-surface)] border border-[var(--border-subtle)] rounded-none p-6 animate-entrance text-center">
+          <div className="text-[var(--color-red)] text-sm">
             {error}
           </div>
         </div>
@@ -158,29 +158,29 @@ export default function PointsPage() {
         <div className="space-y-6 animate-entrance">
           {/* Stats Cards */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div className="bg-white border border-[rgba(0,0,0,0.08)] rounded-none p-4">
-              <div className="text-[#697386] text-xs font-medium uppercase tracking-wider mb-2">
+            <div className="bg-[var(--color-surface)] border border-[var(--border-subtle)] rounded-none p-4">
+              <div className="text-[var(--color-muted)] text-xs font-medium uppercase tracking-wider mb-2">
                 Total Points
               </div>
-              <div className="text-2xl font-[family-name:var(--font-mono)] tabular-nums text-[#0A2540] font-bold">
+              <div className="text-2xl font-[family-name:var(--font-mono)] tabular-nums text-[var(--color-text)] font-bold">
                 {formatNumber(pointsData?.totalPoints || 0)}
               </div>
             </div>
             
-            <div className="bg-white border border-[rgba(0,0,0,0.08)] rounded-none p-4">
-              <div className="text-[#697386] text-xs font-medium uppercase tracking-wider mb-2">
+            <div className="bg-[var(--color-surface)] border border-[var(--border-subtle)] rounded-none p-4">
+              <div className="text-[var(--color-muted)] text-xs font-medium uppercase tracking-wider mb-2">
                 Rank
               </div>
-              <div className="text-2xl font-[family-name:var(--font-mono)] tabular-nums text-[#0A2540] font-bold">
+              <div className="text-2xl font-[family-name:var(--font-mono)] tabular-nums text-[var(--color-text)] font-bold">
                 #{formatNumber(pointsData?.rank || 0)}
               </div>
             </div>
             
-            <div className="bg-white border border-[rgba(0,0,0,0.08)] rounded-none p-4">
-              <div className="text-[#697386] text-xs font-medium uppercase tracking-wider mb-2">
+            <div className="bg-[var(--color-surface)] border border-[var(--border-subtle)] rounded-none p-4">
+              <div className="text-[var(--color-muted)] text-xs font-medium uppercase tracking-wider mb-2">
                 This Week
               </div>
-              <div className="text-2xl font-[family-name:var(--font-mono)] tabular-nums text-[#0A2540] font-bold">
+              <div className="text-2xl font-[family-name:var(--font-mono)] tabular-nums text-[var(--color-text)] font-bold">
                 {formatNumber(pointsData?.weeklyPoints || 0)}
               </div>
             </div>
@@ -188,78 +188,78 @@ export default function PointsPage() {
           
           {/* Tier and Streak */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="bg-white border border-[rgba(0,0,0,0.08)] rounded-none p-4">
-              <div className="text-[#697386] text-xs font-medium uppercase tracking-wider mb-2">
+            <div className="bg-[var(--color-surface)] border border-[var(--border-subtle)] rounded-none p-4">
+              <div className="text-[var(--color-muted)] text-xs font-medium uppercase tracking-wider mb-2">
                 Tier
               </div>
               <div className="flex items-center gap-2">
-                <span className="text-lg text-[#0A2540]">
+                <span className="text-lg text-[var(--color-text)]">
                   {getTierIcon(pointsData?.tier || 'operative')}
                 </span>
-                <span className="text-lg font-semibold text-[#0A2540] capitalize">
+                <span className="text-lg font-semibold text-[var(--color-text)] capitalize">
                   {pointsData?.tier || 'Operative'}
                 </span>
               </div>
             </div>
             
-            <div className="bg-white border border-[rgba(0,0,0,0.08)] rounded-none p-4">
-              <div className="text-[#697386] text-xs font-medium uppercase tracking-wider mb-2">
+            <div className="bg-[var(--color-surface)] border border-[var(--border-subtle)] rounded-none p-4">
+              <div className="text-[var(--color-muted)] text-xs font-medium uppercase tracking-wider mb-2">
                 Streak
               </div>
-              <div className="text-2xl font-[family-name:var(--font-mono)] tabular-nums text-[#0A2540] font-bold">
+              <div className="text-2xl font-[family-name:var(--font-mono)] tabular-nums text-[var(--color-text)] font-bold">
                 {pointsData?.streakWeeks || 0} Week{(pointsData?.streakWeeks || 0) !== 1 ? 's' : ''}
               </div>
             </div>
           </div>
 
           {/* Points History */}
-          <div className="bg-white border border-[rgba(0,0,0,0.08)] rounded-none p-0">
-            <div className="p-4 border-b border-[rgba(0,0,0,0.08)]">
-              <h2 className="text-[#0A2540] text-base font-semibold">
+          <div className="bg-[var(--color-surface)] border border-[var(--border-subtle)] rounded-none p-0">
+            <div className="p-4 border-b border-[var(--border-subtle)]">
+              <h2 className="text-[var(--color-text)] text-base font-semibold">
                 Point Earning History
               </h2>
             </div>
             
             {pointsHistory.length === 0 ? (
-              <div className="p-4 text-center text-[#697386] text-sm">
+              <div className="p-4 text-center text-[var(--color-muted)] text-sm">
                 No point history found
               </div>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full">
-                  <thead className="bg-[#F6F9FC]">
+                  <thead className="bg-[var(--color-hover)]">
                     <tr>
-                      <th className="text-left text-[11px] font-medium uppercase tracking-wider text-[#697386] px-4 py-3">
+                      <th className="text-left text-[11px] font-medium uppercase tracking-wider text-[var(--color-muted)] px-4 py-3">
                         Points
                       </th>
-                      <th className="text-left text-[11px] font-medium uppercase tracking-wider text-[#697386] px-4 py-3">
+                      <th className="text-left text-[11px] font-medium uppercase tracking-wider text-[var(--color-muted)] px-4 py-3">
                         Type
                       </th>
-                      <th className="text-left text-[11px] font-medium uppercase tracking-wider text-[#697386] px-4 py-3">
+                      <th className="text-left text-[11px] font-medium uppercase tracking-wider text-[var(--color-muted)] px-4 py-3">
                         Time
                       </th>
-                      <th className="text-left text-[11px] font-medium uppercase tracking-wider text-[#697386] px-4 py-3">
+                      <th className="text-left text-[11px] font-medium uppercase tracking-wider text-[var(--color-muted)] px-4 py-3">
                         Reference
                       </th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[rgba(0,0,0,0.08)]">
+                  <tbody className="divide-y divide-[var(--border-subtle)]">
                     {pointsHistory.map((event) => (
                       <tr key={event.id}>
                         <td className="px-4 py-3 text-sm">
                           <span className={`font-[family-name:var(--font-mono)] tabular-nums font-semibold ${
-                            event.points > 0 ? 'text-[#059669]' : 'text-red-600'
+                            event.points > 0 ? 'text-[var(--color-green)]' : 'text-[var(--color-red)]'
                           }`}>
                             {event.points > 0 ? '+' : ''}{formatNumber(event.points)}
                           </span>
                         </td>
-                        <td className="px-4 py-3 text-sm text-[#0A2540]">
+                        <td className="px-4 py-3 text-sm text-[var(--color-text)]">
                           {formatEventType(event.type)}
                         </td>
-                        <td className="px-4 py-3 text-sm text-[#697386]">
+                        <td className="px-4 py-3 text-sm text-[var(--color-muted)]">
                           {formatTimeAgo(event.timestamp)}
                         </td>
-                        <td className="px-4 py-3 text-sm text-[#697386] font-[family-name:var(--font-mono)]">
+                        <td className="px-4 py-3 text-sm text-[var(--color-muted)] font-[family-name:var(--font-mono)]">
                           {event.txSignature ? truncateTxSig(event.txSignature) : '—'}
                         </td>
                       </tr>
@@ -274,7 +274,7 @@ export default function PointsPage() {
           <div className="flex flex-col sm:flex-row gap-4">
             <a
               href="/leaderboard"
-              className="bg-[#0A2540] text-white px-6 py-2.5 text-[13px] font-semibold hover:bg-[#0d2d4a] transition-colors inline-flex items-center justify-center gap-2"
+              className="bg-[var(--color-button)] text-[var(--color-button-text)] px-6 py-2.5 text-[13px] font-semibold hover:bg-[var(--color-button-hover)] transition-colors inline-flex items-center justify-center gap-2"
             >
               View Leaderboard
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -284,7 +284,7 @@ export default function PointsPage() {
             
             <a
               href="/referral"
-              className="bg-white border border-[#0A2540] text-[#0A2540] px-6 py-2.5 text-[13px] font-semibold hover:bg-[#0A2540] hover:text-white transition-colors inline-flex items-center justify-center gap-2"
+              className="bg-[var(--color-surface)] border border-[var(--color-text)] text-[var(--color-text)] px-6 py-2.5 text-[13px] font-semibold hover:bg-[var(--color-button)] hover:text-[var(--color-button-text)] transition-colors inline-flex items-center justify-center gap-2"
             >
               Invite Friends
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">

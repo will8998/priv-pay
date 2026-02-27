@@ -127,8 +127,21 @@ pointsRoutes.get('/api/leaderboard', async (c) => {
     
     const total = totalResult[0]?.count || 0;
     
+    // Transform to match frontend expected shape:
+    // Frontend expects: { rank, wallet, points, tier, volume? }
+    // Service returns: { walletAddress, totalPoints, weeklyPoints, rank, tier, streakWeeks }
+    const transformedLeaderboard = leaderboard.map((entry, index) => ({
+      rank: entry.rank ?? (offset + index + 1),
+      wallet: entry.walletAddress,
+      points: period === 'weekly'
+        ? Math.round(parseFloat(entry.weeklyPoints || '0'))
+        : Math.round(parseFloat(entry.totalPoints || '0')),
+      tier: entry.tier,
+      volume: 0,
+    }));
+
     return c.json({
-      leaderboard,
+      leaderboard: transformedLeaderboard,
       pagination: {
         limit,
         offset,
@@ -169,9 +182,9 @@ pointsRoutes.get('/api/leaderboard/position/:wallet', async (c) => {
     
     return c.json({
       rank: position.rank,
+      points: Math.round(parseFloat(position.totalPoints || '0')),
       percentile: position.percentile,
       tier: position.tier,
-      totalPoints: position.totalPoints,
     });
   } catch (error) {
     console.error('Failed to get user leaderboard position:', error);

@@ -209,6 +209,16 @@ export async function awardPoints(params: {
   try {
     const { walletAddress, eventType, basePoints, metadata = {}, referenceId } = params;
     
+    // Ensure user exists in users table (FK constraint on point_ledger, point_balances)
+    await db.insert(users).values({
+      walletAddress,
+    }).onConflictDoUpdate({
+      target: users.walletAddress,
+      set: {
+        lastSeen: new Date(),
+      },
+    });
+    
     // Check if wallet is flagged
     const balanceRecord = await db.select({ flagged: pointBalances.flagged })
       .from(pointBalances)

@@ -92,7 +92,20 @@ adminRoutes.get('/api/admin/users', async (c) => {
         .limit(limit)
         .offset(offset);
     }
-    return c.json({ users: usersList, page, limit });
+
+    // Get total count
+    const totalResult = await db.select({ count: count() }).from(users);
+    const total = totalResult[0]?.count || 0;
+
+    // Transform DB column names to match frontend expected shape
+    const transformedUsers = usersList.map((u: any) => ({
+      wallet: u.walletAddress,
+      firstSeen: u.firstSeen,
+      lastSeen: u.lastSeen,
+      totalPayments: u.totalPayments,
+      totalVolume: parseFloat(u.totalVolume || '0'),
+    }));
+    return c.json({ users: transformedUsers, page, limit, total });
   } catch (error) {
     console.error('Failed to get users:', error);
     return c.json({ error: 'Failed to get users' }, 500);

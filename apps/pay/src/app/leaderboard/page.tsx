@@ -118,14 +118,14 @@ export default function LeaderboardPage() {
       />
       
       {loading ? (
-        <div className="bg-white border border-[rgba(0,0,0,0.08)] rounded-none p-6 animate-entrance text-center">
-          <div className="text-[#697386] text-sm">
+        <div className="bg-[var(--color-surface)] border border-[var(--border-subtle)] rounded-none p-6 animate-entrance text-center">
+          <div className="text-[var(--color-muted)] text-sm">
             Loading leaderboard...
           </div>
         </div>
       ) : error ? (
-        <div className="bg-white border border-[rgba(0,0,0,0.08)] rounded-none p-6 animate-entrance text-center">
-          <div className="text-red-600 text-sm">
+        <div className="bg-[var(--color-surface)] border border-[var(--border-subtle)] rounded-none p-6 animate-entrance text-center">
+          <div className="text-[var(--color-red)] text-sm">
             {error}
           </div>
         </div>

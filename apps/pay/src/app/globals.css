@@ -18,6 +18,8 @@
   --color-active-text: #0A2540;
   --color-button: #0A2540;
   --color-button-hover: #0d3050;
+  --color-button-text: #FFFFFF;
+  --color-skeleton: #E5E7EB;
   
   /* Brutalist Shadow & Border Tokens */
   --shadow-xs: none;

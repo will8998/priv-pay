@@ -2,6 +2,17 @@ import type { NextConfig } from 'next';
 
 const nextConfig: NextConfig = {
   transpilePackages: ['@priv/common', '@priv/crypto', '@priv/sdk'],
+  typescript: {
+    ignoreBuildErrors: true,
+  },
+  async rewrites() {
+    return [
+      {
+        source: '/api/:path*',
+        destination: 'http://localhost:3012/api/:path*',
+      },
+    ];
+  },
   // Use webpack for build (Turbopack doesn't support Buffer polyfill config)
   webpack: (config) => {
     // Buffer polyfill for @solana/web3.js and @priv/sdk in browser

@@ -35,6 +35,16 @@ export async function getOrCreateReferralCode(walletAddress: string): Promise<st
     return existingCode[0].code;
   }
 
+  // Ensure user exists in users table (FK constraint on referral_codes)
+  await db.insert(users).values({
+    walletAddress,
+  }).onConflictDoUpdate({
+    target: users.walletAddress,
+    set: {
+      lastSeen: new Date(),
+    },
+  });
+
   // Generate new code: PRIV-{first4}
   const baseCode = `PRIV-${walletAddress.slice(0, 4)}`;
   let finalCode = baseCode;
@@ -105,6 +115,16 @@ export async function applyReferralCode(refereeWallet: string, code: string): Pr
   }
 
   try {
+    // Ensure referee exists in users table (FK constraint on referrals)
+    await db.insert(users).values({
+      walletAddress: refereeWallet,
+    }).onConflictDoUpdate({
+      target: users.walletAddress,
+      set: {
+        lastSeen: new Date(),
+      },
+    });
+
     // Create the referral relationship
     await db.insert(referrals).values({
       referrerWallet,

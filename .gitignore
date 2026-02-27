@@ -50,3 +50,12 @@ yarn.lock
 
 # Coverage
 /coverage
+
+# Non-project files
+/zkira_app.png
+/zkira_snapshot.md
+/mega-menu-product.png
+/admin-login.png
+/PITCH_DECK_CONTENT.md
+/temp_grammy/
+/privlogo.png

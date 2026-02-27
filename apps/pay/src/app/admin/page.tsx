@@ -31,24 +31,27 @@ export default function AdminOverviewPage() {
   const [stats, setStats] = useState<StatsData | null>(null);
   const [chartData, setChartData] = useState<ChartData | null>(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const fetchData = async () => {
+    setError(null);
+    try {
+      const [statsRes, analyticsRes] = await Promise.all([
+        adminFetch('/api/admin/stats'),
+        adminFetch('/api/admin/analytics')
+      ]);
+      
+      setStats(statsRes);
+      setChartData(analyticsRes);
+    } catch (error) {
+      console.error('Failed to fetch admin data:', error);
+      setError(error instanceof Error ? error.message : 'Failed to load data');
+    } finally {
+      setLoading(false);
+    }
+  };
 
   useEffect(() => {
-    const fetchData = async () => {
-      try {
-        const [statsRes, analyticsRes] = await Promise.all([
-          adminFetch('/api/admin/stats'),
-          adminFetch('/api/admin/analytics')
-        ]);
-        
-        setStats(statsRes);
-        setChartData(analyticsRes);
-      } catch (error) {
-        console.error('Failed to fetch admin data:', error);
-      } finally {
-        setLoading(false);
-      }
-    };
-
     fetchData();
   }, []);
 
@@ -64,6 +67,30 @@ export default function AdminOverviewPage() {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-6">
             <div className="h-80 bg-gray-200 rounded-lg"></div>
             <div className="h-80 bg-gray-200 rounded-lg"></div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="p-4 md:p-6">
+        <div className="bg-[#FEF2F2] border border-[#FECACA] p-4 md:p-6">
+          <div className="flex items-start gap-3">
+            <svg className="w-5 h-5 text-red-600 mt-0.5 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.5" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
+            </svg>
+            <div>
+              <h3 className="text-sm font-semibold text-[#991B1B]">Failed to load data</h3>
+              <p className="text-sm text-red-600 mt-1">{error}</p>
+              <button
+                onClick={() => { setError(null); setLoading(true); fetchData(); }}
+                className="mt-3 bg-[#0A2540] text-white px-4 py-2 text-sm font-medium hover:bg-[#0d2d4a] transition-colors"
+              >
+                Retry
+              </button>
+            </div>
           </div>
         </div>
       </div>
