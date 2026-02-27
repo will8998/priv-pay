@@ -10,9 +10,10 @@ import { generateMetaAddress, encodeMetaAddress } from '@priv/crypto';
 import { CreatePaymentForm } from '@/components/CreatePaymentForm';
 import { PaymentSuccess } from '@/components/PaymentSuccess';
 import { PageHeader } from '@/components/PageHeader';
+import { encryptAndStore } from '@/lib/payment-link-crypto';
 
 export default function CreatePage() {
-  const { connected, publicKey, signTransaction } = useWallet();
+  const { connected, publicKey, signTransaction, signMessage } = useWallet();
   const { connection } = useConnection();
   const [isLoading, setIsLoading] = useState(false);
   const [paymentUrl, setPaymentUrl] = useState<string | null>(null);
@@ -71,6 +72,32 @@ export default function CreatePage() {
         console.error('Failed to save transaction:', e);
       }
 
+      // Persist payment link URL so user can copy/resend from history
+      try {
+        const paymentLinks = JSON.parse(localStorage.getItem('priv_payment_links') || '[]');
+        paymentLinks.push({
+          escrowAddress: result.escrowAddress.toBase58(),
+          paymentUrl: `${window.location.origin}${result.paymentUrl}`,
+          createdAt: new Date().toISOString(),
+        });
+        localStorage.setItem('priv_payment_links', JSON.stringify(paymentLinks));
+      } catch (e) {
+        console.error('Failed to save payment link:', e);
+      }
+
+      // Encrypt and store on server (non-blocking, best-effort)
+      // Falls back silently to localStorage-only for hardware wallets
+      if (signMessage) {
+        encryptAndStore({
+          walletAddress: publicKey.toBase58(),
+          escrowAddress: result.escrowAddress.toBase58(),
+          paymentUrl: `${window.location.origin}${result.paymentUrl}`,
+          signMessage,
+        }).catch((err) => {
+          console.warn('Failed to encrypt+store payment link (localStorage fallback active):', err);
+        });
+      }
+
       setPaymentUrl(`${window.location.origin}${result.paymentUrl}`);
       setCreatedAmount(data.amount);
       toast.success('Payment link created');
@@ -87,7 +114,7 @@ export default function CreatePage() {
     return (
       <div className="px-4 py-4 md:px-6 md:py-6 max-w-2xl mx-auto animate-fade-in">
         <PageHeader title="Send Payment" description="Payment created successfully" />
-        <div className="bg-white border border-[rgba(0,0,0,0.08)] rounded-none p-4 md:p-6">
+        <div className="bg-[#F4F1EB] border border-[rgba(26,58,26,0.08)] rounded-none p-4 md:p-6">
           <PaymentSuccess type="created" paymentUrl={paymentUrl} amount={createdAmount} senderAddress={publicKey?.toBase58()} />
         </div>
       </div>
@@ -99,8 +126,8 @@ export default function CreatePage() {
       <PageHeader title="Send Payment" description="Generate a confidential payment link" />
 
       {!connected && (
-        <div className="border-l-2 border-[#059669] bg-white px-4 py-3 mb-6">
-          <p className="text-[#425466] text-sm">Connect your Solana wallet to create a confidential payment. Your wallet signs the transaction — we never store your keys.</p>
+        <div className="border-l-2 border-[#6BBF3B] bg-[#F4F1EB] px-4 py-3 mb-6">
+          <p className="text-[#3D6B3D] text-sm">Connect your Solana wallet to create a confidential payment. Your wallet signs the transaction — we never store your keys.</p>
         </div>
       )}
 
@@ -110,7 +137,7 @@ export default function CreatePage() {
         </div>
       )}
 
-      <div className="bg-white border border-[rgba(0,0,0,0.08)] rounded-none p-4 md:p-6">
+      <div className="bg-[#F4F1EB] border border-[rgba(26,58,26,0.08)] rounded-none p-4 md:p-6">
         <CreatePaymentForm onSubmit={handleSubmit} isLoading={isLoading} disabled={!connected} />
       </div>
     </div>

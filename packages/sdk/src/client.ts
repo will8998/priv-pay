@@ -118,7 +118,7 @@ export class PrivClient {
 
     // Generate payment URL
     const secretHex = bytesToHex(claimSecret);
-    const paymentUrl = `/claim?escrow=${escrowAddress.toBase58()}&secret=${secretHex}`;
+    const paymentUrl = `/claim?escrow=${escrowAddress.toBase58()}#secret=${secretHex}`;
 
     return {
       paymentUrl,

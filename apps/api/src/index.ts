@@ -21,6 +21,8 @@ import adminRoutes from './routes/admin.js';
 import pointsRoutes from './routes/points.js';
 import adminPointsRoutes from './routes/admin-points.js';
 import referralRoutes from './routes/referrals.js';
+import contentRoutes from './routes/content.js';
+import paymentLinkRoutes from './routes/payment-links.js';
 import { createPathBasedAuth } from './middleware/auth.js';
 import { rateLimit } from './middleware/rate-limit.js';
 import { createPathBasedRateLimit } from './middleware/rate-limit.js';
@@ -49,7 +51,7 @@ app.use('/api/invoices/*', createPathBasedAuth('/api/invoices'));
 app.use('/api/contacts/*', createPathBasedAuth('/api/contacts'));
 app.use('/api/transactions/*', createPathBasedAuth('/api/transactions'));
 app.use('/api/api-keys/*', createPathBasedAuth('/api/api-keys'));
-app.use('/api/referral/*', createPathBasedAuth('/api/referral'));
+// Referral public routes don't need API key auth; admin routes use adminAuth middleware internally
 
 // Root endpoint
 app.get('/', (c) => c.json({ name: 'priv-api', version: '0.1.0' }));
@@ -69,6 +71,8 @@ app.route('/', adminRoutes);
 app.route('/', pointsRoutes);
 app.route('/', adminPointsRoutes);
 app.route('/', referralRoutes);
+app.route('/', contentRoutes);
+app.route('/', paymentLinkRoutes);
 
 // Start server
 async function startServer() {

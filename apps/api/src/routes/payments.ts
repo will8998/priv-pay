@@ -84,7 +84,7 @@ payments.post('/api/payments/create', async (c) => {
     const baseClaimUrl = process.env.NODE_ENV === 'production' ? 'https://app.priv.ing' : 'http://localhost:3001';
     
     const payUrl = `${basePayUrl}?amount=${amount}&token=${tokenMint}&meta=${metaAddress}`;
-    const claimUrl = `${baseClaimUrl}/claim?secret=${bytesToHex(claimSecret)}`;
+    const claimUrl = `${baseClaimUrl}/claim#secret=${bytesToHex(claimSecret)}`;
 
     // Return payment data
     return c.json({

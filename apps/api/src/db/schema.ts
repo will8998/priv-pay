@@ -1,4 +1,4 @@
-import { pgTable, text, timestamp, numeric, boolean, integer, jsonb, uuid, varchar, bigint, index } from 'drizzle-orm/pg-core';
+import { pgTable, text, timestamp, numeric, boolean, integer, jsonb, uuid, varchar, bigint, index, uniqueIndex } from 'drizzle-orm/pg-core';
 
 // Users table - tracks wallet addresses and basic stats
 export const users = pgTable('users', {
@@ -86,6 +86,22 @@ export const contacts = pgTable('contacts', {
   createdAt: timestamp('created_at').defaultNow().notNull(),
 }, (table) => ({
   walletAddressIdx: index('contacts_wallet_address_idx').on(table.walletAddress),
+}));
+
+// Encrypted payment links — stores client-encrypted payment link data
+// Server cannot decrypt these blobs — only the wallet owner can
+export const encryptedPaymentLinks = pgTable('encrypted_payment_links', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  walletAddress: text('wallet_address').notNull(),
+  escrowAddress: text('escrow_address').notNull(),
+  encryptedData: text('encrypted_data').notNull(), // base64 AES-256-GCM ciphertext
+  iv: text('iv').notNull(), // base64 initialization vector
+  version: integer('version').default(1).notNull(), // encryption scheme version
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+}, (table) => ({
+  walletAddressIdx: index('encrypted_payment_links_wallet_idx').on(table.walletAddress),
+  escrowAddressIdx: index('encrypted_payment_links_escrow_idx').on(table.escrowAddress),
+  uniqueWalletEscrow: uniqueIndex('encrypted_payment_links_wallet_escrow_uniq').on(table.walletAddress, table.escrowAddress),
 }));
 
 // Escrows cache table - caches escrow data from indexer
@@ -203,4 +219,40 @@ export const referrals = pgTable('referrals', {
   referrerWalletIdx: index('referrals_referrer_wallet_idx').on(table.referrerWallet),
   refereeWalletIdx: index('referrals_referee_wallet_idx').on(table.refereeWallet),
   statusIdx: index('referrals_status_idx').on(table.status),
+}));
+
+// ═══════════════════════════════════════════════════════════
+// WEBSITE CONTENT MANAGEMENT
+// ═══════════════════════════════════════════════════════════
+
+// Page content — one row per marketing page, JSONB blob
+export const pageContent = pgTable('page_content', {
+  slug: text('slug').primaryKey(),           // e.g. "about", "features/stealth-payments", "home"
+  title: text('title').notNull(),            // Human-readable page name for admin list
+  content: jsonb('content').notNull(),       // Full page content structure (typed per page)
+  seoTitle: text('seo_title'),              // <title> override
+  seoDescription: text('seo_description'),  // meta description override
+  updatedAt: timestamp('updated_at').defaultNow().notNull(),
+  updatedBy: text('updated_by'),            // who last edited
+  publishedAt: timestamp('published_at'),   // last publish time
+});
+
+// Blog posts — replaces MDX files
+export const blogPosts = pgTable('blog_posts', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  slug: text('slug').notNull().unique(),
+  title: text('title').notNull(),
+  excerpt: text('excerpt').notNull(),
+  content: text('content').notNull(),        // Markdown/MDX body
+  author: text('author').notNull(),
+  tags: jsonb('tags').$type<string[]>().default([]),
+  readTime: text('read_time'),
+  published: boolean('published').default(false).notNull(),
+  publishedAt: timestamp('published_at'),
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+  updatedAt: timestamp('updated_at').defaultNow().notNull(),
+  updatedBy: text('updated_by'),
+}, (table) => ({
+  publishedIdx: index('blog_posts_published_idx').on(table.published),
+  slugIdx: index('blog_posts_slug_idx').on(table.slug),
 }));
